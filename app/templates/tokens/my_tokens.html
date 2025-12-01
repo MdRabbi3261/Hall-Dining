@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% block content %}
+{% import "_macros.html" as ui %}
+<h3>My Tokens</h3>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>Code</th><th>Date</th><th>Slot</th><th>Status</th><th>QR</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tokens %}
+      <tr>
+        <td>
+          <code id="code-{{ t.id }}">{{ t.code }}</code>
+          <button class="btn btn-sm btn-outline-secondary ms-2" onclick="copyCode('code-{{ t.id }}')"><i class="bi bi-clipboard"></i></button>
+        </td>
+        <td>{{ t.meal_date }}</td>
+        <td>{{ t.time_slot }}</td>
+        <td>{{ ui.token_badge(t.status) }}</td>
+        <td>{% if t.qr_path %}<img src="/{{ t.qr_path }}" alt="QR" style="height:48px">{% endif %}</td>
+        <td>
+          {% if t.status == 'ACTIVE' %}
+          <form method="post" action="{{ url_for('tokens.list_token', token_id=t.id) }}" class="d-flex gap-2">
+            {{ csrf_field() }}
+            <input class="form-control form-control-sm" type="number" step="0.01" name="price" placeholder="Price">
+            <button class="btn btn-sm btn-outline-primary">List</button>
+          </form>
+          {% elif t.status == 'LISTED' %}
+            <span class="text-muted small">Listed</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6"><div class="empty">No tokens yet.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h5 class="mt-4">My Listings</h5>
+<div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead><tr><th>Token</th><th>Price</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for l in listings %}
+      <tr>
+        <td>{{ l.token.code }}</td>
+        <td>{{ ui.money(l.price) }}</td>
+        <td>{{ l.status }}</td>
+        <td><a class="btn btn-sm btn-warning" href="{{ url_for('tokens.cancel_listing', listing_id=l.id) }}">Cancel</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4"><div class="empty">No active listings.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function copyCode(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent.trim());
+}
+</script>
+{% endblock %}

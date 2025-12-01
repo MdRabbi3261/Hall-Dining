@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block content %}
+<h3>My Wallet</h3>
+<div class="mb-3">
+  <div class="card p-3">Balance: <b>৳ {{ '%.2f'|format(balance or 0) }}</b></div>
+</div>
+<table class="table table-sm">
+  <tr><th>Date</th><th>Type</th><th>Amount</th><th>Ref</th><th>Description</th></tr>
+  {% for t in txns %}
+  <tr>
+    <td>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ t.type }}</td>
+    <td class="{{ 'text-success' if t.amount>0 else 'text-danger' }}">
+      {{ '৳ %.2f'|format(t.amount) }}
+    </td>
+    <td>{{ t.ref }}</td>
+    <td>{{ t.description }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="text-muted">No transactions yet</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

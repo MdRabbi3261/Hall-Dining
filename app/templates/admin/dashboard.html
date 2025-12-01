@@ -1,0 +1,100 @@
+{% extends "base.html" %}{% block content %}
+<h3>Admin Dashboard</h3>
+
+<!-- Top stats -->
+<div class="row g-3">
+  <div class="col-md-2"><div class="card p-3">Students<br><b>{{ stats.students }}</b></div></div>
+  <div class="col-md-2"><div class="card p-3">Teachers<br><b>{{ stats.teachers }}</b></div></div>
+  <div class="col-md-2"><div class="card p-3">Orders<br><b>{{ stats.orders }}</b></div></div>
+  <div class="col-md-2"><div class="card p-3">Revenue (total)<br><b>৳ {{ '%.2f'|format(stats.revenue) }}</b></div></div>
+  <div class="col-md-2"><div class="card p-3">Revenue (today)<br><b>৳ {{ '%.2f'|format(today.revenue_today) }}</b></div></div>
+  <div class="col-md-2"><div class="card p-3">Tokens<br><b>{{ stats.tokens }}</b></div></div>
+</div>
+
+<!-- Today: Lunch/Dinner snapshot -->
+<div class="row g-3 mt-2">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h5 class="mb-2">Today ({{ today.date }}) — Lunch</h5>
+      <ul class="mb-0">
+        <li>Total issued (valid): <b>{{ today.lunch.total }}</b></li>
+        <li>Used: <b>{{ today.lunch.used }}</b></li>
+        <li>Remaining: <b>{{ today.lunch.remaining }}</b></li>
+        <li>Expired: <b>{{ today.lunch.expired }}</b></li>
+        <li>Listed now: <b>{{ today.lunch.listed }}</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h5 class="mb-2">Today ({{ today.date }}) — Dinner</h5>
+      <ul class="mb-0">
+        <li>Total issued (valid): <b>{{ today.dinner.total }}</b></li>
+        <li>Used: <b>{{ today.dinner.used }}</b></li>
+        <li>Remaining: <b>{{ today.dinner.remaining }}</b></li>
+        <li>Expired: <b>{{ today.dinner.expired }}</b></li>
+        <li>Listed now: <b>{{ today.dinner.listed }}</b></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Marketplace + Feedback + Wallet -->
+<div class="row g-3 mt-2">
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <h5>Marketplace</h5>
+      <ul class="mb-0">
+        <li>Listed now: <b>{{ market.listed_now }}</b></li>
+        <li>Sold today: <b>{{ market.sold_today }}</b></li>
+        <li>Sold amount today: <b>৳ {{ '%.2f'|format(market.sold_amount_today) }}</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <h5>Feedback today</h5>
+      <ul class="mb-0">
+        <li>Lunch avg: <b>{{ '%.2f'|format(feedback.lunch_avg) }}</b> ({{ feedback.lunch_count }} ratings)</li>
+        <li>Dinner avg: <b>{{ '%.2f'|format(feedback.dinner_avg) }}</b> ({{ feedback.dinner_count }} ratings)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 h-100">
+      <h5>Wallet</h5>
+      <ul class="mb-0">
+        <li>Total balance: <b>৳ {{ '%.2f'|format(wallet.total_balance) }}</b></li>
+        <li>Top-ups today: <b>{{ wallet.topups_today }}</b></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Tomorrow’s meal plan -->
+<div class="card p-3 mt-3">
+  <h5>Tomorrow ({{ next_plan.date }})</h5>
+  <div class="row">
+    <div class="col-md-6">
+      <h6>Lunch</h6>
+      {% if next_plan.lunch %}
+        <div>{{ next_plan.lunch.items_text }}</div>
+        {% if next_plan.lunch.note %}<div class="text-muted small">{{ next_plan.lunch.note }}</div>{% endif %}
+        <div class="fw-semibold mt-1">Price: ৳ {{ '%.2f'|format(next_plan.lunch.price) }}</div>
+      {% else %}
+        <div class="text-muted">No lunch plan set.</div>
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      <h6>Dinner</h6>
+      {% if next_plan.dinner %}
+        <div>{{ next_plan.dinner.items_text }}</div>
+        {% if next_plan.dinner.note %}<div class="text-muted small">{{ next_plan.dinner.note }}</div>{% endif %}
+        <div class="fw-semibold mt-1">Price: ৳ {{ '%.2f'|format(next_plan.dinner.price) }}</div>
+      {% else %}
+        <div class="text-muted">No dinner plan set.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

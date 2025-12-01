@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block content %}
+<h3>Meals Summary</h3>
+
+<form class="mb-3" method="get">
+  <label class="form-label">Date</label>
+  <input type="date"
+         class="form-control"
+         name="date"
+         value="{{ selected_date.isoformat() }}"
+         onchange="this.form.submit()">
+</form>
+
+<div class="row">
+  {% for slot, s in data.items() %}
+  <div class="col-md-6">
+    <div class="card p-3 mb-3">
+      <h5>{{ slot }}</h5>
+      <ul class="mb-2">
+        <li>Total tokens (active/listed/used): <b>{{ s.total }}</b></li>
+        <li>Used: <b>{{ s.used }}</b></li>
+        <li>Remaining (active/listed): <b>{{ s.remaining }}</b></li>
+        <li>Expired: <b>{{ s.expired }}</b></li>
+        <li>Transfers (market): <b>{{ s.transfers }}</b></li>
+      </ul>
+      <div class="mt-2">
+        <h6 class="mb-1">Preference breakdown</h6>
+        <ul class="mb-0">
+          <li>Chicken: <b>{{ s.chicken }}</b></li>
+          <li>Fish: <b>{{ s.fish }}</b></li>
+          <li>Egg: <b>{{ s.egg }}</b></li>
+          <li>Other/None: <b>{{ s.none }}</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block content %}
+<h3>Feedback (Admin)</h3>
+
+<form class="mb-3" method="get">
+  <label class="form-label">Date</label>
+  <input type="date" class="form-control" name="date" value="{{ selected_date.isoformat() }}" onchange="this.form.submit()">
+</form>
+
+<div class="row mb-3">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6>Lunch average</h6>
+      <div>Average: <b>{{ '%.2f'|format(avg.get('LUNCH', {}).get('avg', 0)) }}</b>
+        ({{ avg.get('LUNCH', {}).get('count', 0) }} ratings)</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6>Dinner average</h6>
+      <div>Average: <b>{{ '%.2f'|format(avg.get('DINNER', {}).get('avg', 0)) }}</b>
+        ({{ avg.get('DINNER', {}).get('count', 0) }} ratings)</div>
+    </div>
+  </div>
+</div>
+
+<table class="table table-sm align-middle">
+  <tr><th>Date</th><th>Slot</th><th>User</th><th>Rating</th><th>Comment</th><th>Token</th></tr>
+  {% for f,u in rows %}
+  <tr>
+    <td>{{ f.meal_date }}</td>
+    <td>{{ f.time_slot }}</td>
+    <td>
+      {% if u.user_code %}
+        <span class="badge bg-secondary">{{ u.user_code }}</span> — {{ u.name }}
+      {% else %}
+        {{ u.name }} ({{ u.email }})
+      {% endif %}
+    </td>
+    <td>{{ f.rating }}</td>
+    <td>{{ f.comments or '—' }}</td>
+    <td>{{ f.token_id or '—' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="text-muted">No feedback on this date.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

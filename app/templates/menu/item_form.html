@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block content %}
+<h3>New Food Item</h3>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-2">
+    <label>Category</label>
+    <select class="form-select" name="category_id">
+      {% for c in categories %}<option value="{{ c.id }}">{{ c.name_en }}</option>{% endfor %}
+    </select>
+  </div>
+  <input class="form-control mb-2" name="name_en" placeholder="Name (EN)" required>
+  <input class="form-control mb-2" name="name_bn" placeholder="নাম (BN)" required>
+  <textarea class="form-control mb-2" name="description_en" placeholder="Description (EN)"></textarea>
+  <textarea class="form-control mb-2" name="description_bn" placeholder="বিবরণ (BN)"></textarea>
+  <input class="form-control mb-2" name="price" type="number" step="0.01" placeholder="Price" required>
+  <input class="form-control mb-2" type="file" name="image" accept="image/*">
+  <button class="btn btn-success">Save</button>
+</form>
+{% endblock %}

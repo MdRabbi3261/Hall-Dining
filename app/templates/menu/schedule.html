@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block styles_inline %}
+<style>
+  body {
+    background: url('{{ url_for('static', filename='img/home-hero.jpg') }}') center/cover fixed no-repeat, #f5f7fb;
+  }
+  main.container {
+    background: #ffffffcc; backdrop-filter: blur(2px); border-radius: 16px; padding: 16px;
+  }
+</style>
+{% endblock %}
+{% block content %}
+{% import "_macros.html" as ui %}
+<h3 class="mb-3">Weekly Dining Plan</h3>
+<p class="text-muted">Rice & Lentils are common items. Menu may change due to unavoidable situations.</p>
+
+<div class="row g-3">
+  {% for day in days %}
+  <div class="col-md-6">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-2">{{ day.dow }}</h5>
+      </div>
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="fw-semibold">Lunch</div>
+          <div>{{ day.lunch.items_text }}</div>
+          <div class="text-muted small">{{ ui.money(day.lunch.price) }}</div>
+          <a class="btn btn-sm btn-primary mt-2" href="{{ url_for('orders.buy_token', date=day.next_date_lunch, slot='LUNCH') }}">Buy Lunch</a>
+        </div>
+        <div class="col-sm-6">
+          <div class="fw-semibold">Dinner</div>
+          <div>{{ day.dinner.items_text }}</div>
+          <div class="text-muted small">{{ ui.money(day.dinner.price) }}</div>
+          <a class="btn btn-sm btn-primary mt-2" href="{{ url_for('orders.buy_token', date=day.next_date_dinner, slot='DINNER') }}">Buy Dinner</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

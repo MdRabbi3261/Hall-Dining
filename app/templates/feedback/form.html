@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<h3>Feedback</h3>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label">Rating (1-5)</label>
+  <input class="form-control mb-2" type="number" name="rating" min="1" max="5" required>
+  <textarea class="form-control mb-2" name="comments" placeholder="Comments"></textarea>
+  <button class="btn btn-primary">Submit</button>
+</form>
+{% endblock %}

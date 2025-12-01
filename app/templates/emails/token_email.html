@@ -1,0 +1,11 @@
+<p>Your meal token:</p>
+<h2>{{ code }}</h2>
+<p>Date: {{ meal_date }} | Slot: {{ time_slot }}</p>
+<p>User ID: <b>{{ user_code }}</b></p>
+{% if preference %}<p>Preference: <b>{{ preference.title() }}</b></p>{% endif %}
+{% if qr_cid %}
+  <img src="cid:{{ qr_cid }}" alt="QR" style="width:220px;height:220px;">
+{% elif qr_path %}
+  <img src="{{ qr_path }}" alt="QR" style="width:220px;height:220px;">
+{% endif %}
+<p>Show this QR at hall entry.</p>

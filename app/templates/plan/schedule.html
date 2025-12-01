@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% block content %}
+<h3>Weekly Dining Plan</h3>
+<p class="text-muted">Rice & Lentils are common items. Menu may change due to unavoidable situations.</p>
+
+<table class="table align-middle">
+  <thead>
+    <tr>
+      <th>Day</th>
+      <th>Lunch</th>
+      <th>Dinner</th>
+      <th style="width:220px;">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for day in days %}
+    <tr>
+      <td><b>{{ day.dow }}</b></td>
+      <td>
+        {% if day.lunch %}
+          <div>{{ day.lunch.items_text }}</div>
+          {% if day.lunch.note %}<div class="text-muted small">{{ day.lunch.note }}</div>{% endif %}
+          <div class="small text-muted">৳ {{ '%.2f'|format(day.lunch.price) }}</div>
+        {% else %}
+          —
+        {% endif %}
+      </td>
+      <td>
+        {% if day.dinner %}
+          <div>{{ day.dinner.items_text }}</div>
+          {% if day.dinner.note %}<div class="text-muted small">{{ day.dinner.note }}</div>{% endif %}
+          <div class="small text-muted">৳ {{ '%.2f'|format(day.dinner.price) }}</div>
+        {% else %}
+          —
+        {% endif %}
+      </td>
+      <td>
+        {% if day.lunch %}
+          <a class="btn btn-sm btn-primary me-2"
+             href="{{ url_for('orders.buy_token', date=day.next_date_lunch, slot='LUNCH') }}">Buy Lunch</a>
+        {% endif %}
+        {% if day.dinner %}
+          <a class="btn btn-sm btn-primary"
+             href="{{ url_for('orders.buy_token', date=day.next_date_dinner, slot='DINNER') }}">Buy Dinner</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

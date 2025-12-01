@@ -1,0 +1,38 @@
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(90deg,#0d6efd,#6610f2);">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" href="{% if current_user.is_authenticated and current_user.role=='SUPERVISOR' %}{{ url_for('admin.dashboard') }}{% else %}{{ url_for('home') }}{% endif %}">
+      <i class="bi bi-egg-fried me-1"></i> Munshi Meherullah Hall Dining
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+      <div class="d-flex flex-wrap gap-2">
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'SUPERVISOR' %}
+            <a class="btn btn-secondary" href="{{ url_for('admin.tokens_admin') }}">Tokens</a>
+            <a class="btn btn-warning" href="{{ url_for('admin.meal_plan_admin') }}">Meal Plan</a>
+            <a class="btn btn-info" href="{{ url_for('feedback.admin_view') }}">Feedback Review</a>
+            <a class="btn btn-info" href="{{ url_for('tokens.manual_verify') }}">Verify</a>
+            <a class="btn btn-info" href="{{ url_for('tokens.scan') }}">Scan</a>
+            <a class="btn btn-info" href="{{ url_for('admin.meals_summary') }}">Meals</a>
+            <a class="btn btn-info" href="{{ url_for('admin.wallets_admin') }}">Wallets</a>
+            <a class="btn btn-outline-light" href="{{ url_for('account.profile') }}"><i class="bi bi-person-circle"></i></a>
+            <a class="btn btn-outline-light" href="{{ url_for('auth.logout') }}">Logout</a>
+          {% else %}
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('menu.schedule') }}">Schedule</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('orders.buy_token') }}">Buy Token</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('tokens.my_tokens') }}">My Tokens</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('tokens.market') }}">Market</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('tokens.wallet_view') }}">Wallet</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('feedback.eligible') }}">Feedback</a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('account.profile') }}"><i class="bi bi-person-circle"></i></a>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.logout') }}">Logout</a>
+          {% endif %}
+        {% else %}
+          <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.login') }}">Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>

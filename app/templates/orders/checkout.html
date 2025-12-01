@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h3>Checkout</h3>
+<form method="post">
+  {{ csrf_field() }}
+  <div class="mb-2">
+    <label>Meal Date</label>
+    <input type="date" name="meal_date" class="form-control" required>
+  </div>
+  <div class="mb-2">
+    <label>Time Slot</label>
+    <select name="time_slot" class="form-select">
+      <option>LUNCH</option><option>DINNER</option>
+    </select>
+  </div>
+  <div class="alert alert-info">
+    Payment method: Wallet. Your balance: <b>৳ {{ '%.2f'|format(current_user.wallet_balance or 0) }}</b>
+  </div>
+  <button class="btn btn-success">Pay from Wallet & Place Order</button>
+</form>
+{% endblock %}

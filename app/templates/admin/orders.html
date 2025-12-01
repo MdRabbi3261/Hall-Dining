@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block content %}
+<h3>All Orders</h3>
+<table class="table">
+  <tr><th>ID</th><th>User</th><th>Meal</th><th>Status</th><th>Payment</th><th>Total</th><th>Actions</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td>#{{ o.id }}</td>
+    <td>{{ o.user.name }} ({{ o.user.email }})</td>
+    <td>{{ o.meal_date }} / {{ o.time_slot }}</td>
+    <td>{{ o.status }}</td>
+    <td>{{ o.payment_status }}</td>
+    <td>৳ {{ '%.2f'|format(o.total) }}</td>
+    <td class="d-flex gap-2">
+      <form method="post" action="{{ url_for('admin.order_status', order_id=o.id) }}" class="d-flex gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_field() }}">
+        <select name="status" class="form-select form-select-sm">
+          <option {{ 'selected' if o.status=='PREPARING' }} value="PREPARING">PREPARING</option>
+          <option {{ 'selected' if o.status=='READY' }} value="READY">READY</option>
+          <option {{ 'selected' if o.status=='COMPLETED' }} value="COMPLETED">COMPLETED</option>
+          <option {{ 'selected' if o.status=='CANCELLED' }} value="CANCELLED">CANCELLED</option>
+        </select>
+        <button class="btn btn-sm btn-primary">Update</button>
+      </form>
+      {% if o.payment_method == 'MANUAL' and o.payment_status != 'SUCCEEDED' %}
+      <form method="post" action="{{ url_for('orders.capture', order_id=o.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-success">Capture Payment</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

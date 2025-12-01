@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<h3>My Orders</h3>
+<table class="table">
+  <tr><th>ID</th><th>Date</th><th>Meal</th><th>Status</th><th>Payment</th><th>Total</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td>#{{ o.id }}</td>
+    <td>{{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td>{{ o.meal_date }} ({{ o.time_slot }})</td>
+    <td>{{ o.status }}</td>
+    <td>{{ o.payment_status }}</td>
+    <td>৳ {{ '%.2f'|format(o.total) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

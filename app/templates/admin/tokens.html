@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block content %}
+<h3>Tokens</h3>
+<form method="post" action="{{ url_for('admin.expire_now') }}" class="mb-3">
+  {{ csrf_field() }}
+  <button class="btn btn-sm btn-danger">Expire due tokens now</button>
+</form>
+<table class="table">
+  <tr><th>Code</th><th>User</th><th>Date/Slot</th><th>Status</th></tr>
+  {% for t in tokens %}
+  <tr>
+    <td>{{ t.code }}</td>
+    <td>{{ t.user.name }} ({{ t.user.email }})</td>
+    <td>{{ t.meal_date }} / {{ t.time_slot }}</td>
+    <td>{{ t.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>Listings</h3>
+<table class="table">
+  <tr><th>Token</th><th>Seller</th><th>Price</th><th>Status</th></tr>
+  {% for l in listings %}
+  <tr>
+    <td>{{ l.token.code }}</td><td>{{ l.seller.name }}</td><td>৳ {{ l.price }}</td><td>{{ l.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

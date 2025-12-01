@@ -1,0 +1,121 @@
+{% extends "base.html" %}{% block content %}
+<h3>Buy Meal Token</h3>
+
+<div class="mb-3">
+  <label class="form-label">Select Date (tomorrow or later)</label>
+  <input
+    type="date"
+    class="form-control"
+    id="mealDate"
+    min="{{ tomorrow.isoformat() }}"
+    value="{{ meal_date.isoformat() }}"
+    onchange="location.href='{{ url_for('orders.buy_token') }}?date='+this.value"
+  >
+  <small class="text-muted">You cannot buy today's token.</small>
+</div>
+
+{% set lunch_disabled = lunch_count is defined and limit is defined and lunch_count >= limit %}
+{% set dinner_disabled = dinner_count is defined and limit is defined and dinner_count >= limit %}
+
+<div class="row g-3">
+  <!-- Lunch card -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Lunch - {{ meal_date }}</h5>
+        {% if lunch_plan %}
+          <p class="mb-1">{{ lunch_plan.items_text }}</p>
+          {% if lunch_plan.note %}
+            <p class="text-muted small mb-2">{{ lunch_plan.note }}</p>
+          {% endif %}
+          <p class="fw-semibold">Price: ৳ {{ '%.2f'|format(lunch_plan.price) }}</p>
+
+          {% if limit is defined and lunch_count is defined %}
+            <p class="mb-2 text-muted">
+              You own {{ lunch_count }}/{{ limit }} lunch token(s) for {{ meal_date }}.
+            </p>
+          {% endif %}
+
+          <form method="post">
+            {{ csrf_field() }}
+            <input type="hidden" name="meal_date" value="{{ meal_date.isoformat() }}">
+            <input type="hidden" name="slot" value="LUNCH">
+
+            {% if lunch_choices and lunch_choices|length %}
+              <label class="form-label">Preference</label>
+              <select class="form-select mb-2" name="preference" {% if lunch_disabled %}disabled{% endif %} required>
+                <option value="">-- Select --</option>
+                {% for c in lunch_choices %}
+                  <option value="{{ c }}">{{ c.title() }}</option>
+                {% endfor %}
+              </select>
+            {% endif %}
+
+            <button class="btn btn-lunch" {% if lunch_disabled %}disabled{% endif %}>
+              Pay from Wallet & Get Lunch Token
+            </button>
+
+            {% if lunch_disabled %}
+              <div class="text-danger small mt-2">
+                You reached the daily limit for lunch tokens.
+              </div>
+            {% endif %}
+          </form>
+        {% else %}
+          <div class="alert alert-warning">No lunch plan for this date.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Dinner card -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Dinner - {{ meal_date }}</h5>
+        {% if dinner_plan %}
+          <p class="mb-1">{{ dinner_plan.items_text }}</p>
+          {% if dinner_plan.note %}
+            <p class="text-muted small mb-2">{{ dinner_plan.note }}</p>
+          {% endif %}
+          <p class="fw-semibold">Price: ৳ {{ '%.2f'|format(dinner_plan.price) }}</p>
+
+          {% if limit is defined and dinner_count is defined %}
+            <p class="mb-2 text-muted">
+              You own {{ dinner_count }}/{{ limit }} dinner token(s) for {{ meal_date }}.
+            </p>
+          {% endif %}
+
+          <form method="post">
+            {{ csrf_field() }}
+            <input type="hidden" name="meal_date" value="{{ meal_date.isoformat() }}">
+            <input type="hidden" name="slot" value="DINNER">
+
+            {% if dinner_choices and dinner_choices|length %}
+              <label class="form-label">Preference</label>
+              <select class="form-select mb-2" name="preference" {% if dinner_disabled %}disabled{% endif %} required>
+                <option value="">-- Select --</option>
+                {% for c in dinner_choices %}
+                  <option value="{{ c }}">{{ c.title() }}</option>
+                {% endfor %}
+              </select>
+            {% endif %}
+
+            <button class="btn btn-dinner" {% if dinner_disabled %}disabled{% endif %}>
+              Pay from Wallet & Get Dinner Token
+            </button>
+
+            {% if dinner_disabled %}
+              <div class="text-danger small mt-2">
+                You reached the daily limit for dinner tokens.
+              </div>
+            {% endif %}
+          </form>
+        {% else %}
+          <div class="alert alert-warning">No dinner plan for this date.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

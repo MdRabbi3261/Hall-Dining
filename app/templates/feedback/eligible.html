@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% block content %}
+<h3>Meal Feedback</h3>
+
+{% if tokens %}
+  <p>Select the meal token you used and rate it (0–10).</p>
+  <table class="table align-middle">
+    <tr><th>Date</th><th>Slot</th><th>Token</th><th>Rating</th><th>Comments</th><th></th></tr>
+    {% for t in tokens %}
+    <tr>
+      <form method="post">
+        {{ csrf_field() }}
+        <input type="hidden" name="token_id" value="{{ t.id }}">
+        <td>{{ t.meal_date }}</td>
+        <td>{{ t.time_slot }}</td>
+        <td><code>{{ t.code }}</code></td>
+        <td style="max-width:140px;">
+          <input class="form-control" type="number" name="rating" min="0" max="10" step="1" value="7" required>
+        </td>
+        <td><input class="form-control" name="comments" placeholder="Optional comment"></td>
+        <td><button class="btn btn-sm btn-success">Submit</button></td>
+      </form>
+    </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <div class="alert alert-info">No used meals pending feedback.</div>
+{% endif %}
+
+<h5 class="mt-4">My recent feedback</h5>
+<table class="table table-sm">
+  <tr><th>Date</th><th>Slot</th><th>Rating</th><th>Comment</th><th>Token</th></tr>
+  {% for f in my_feedback %}
+  <tr>
+    <td>{{ f.meal_date }}</td>
+    <td>{{ f.time_slot }}</td>
+    <td>{{ f.rating }}</td>
+    <td>{{ f.comments or '—' }}</td>
+    <td>{{ f.token_id or '—' }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="text-muted">No feedback yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block content %}
+<h3>Cart</h3>
+<table class="table">
+  <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>
+  {% for row in items %}
+  <tr>
+    <td>{{ row.food.name_en }}</td>
+    <td>{{ row.qty }}</td>
+    <td>৳ {{ '%.2f'|format(row.food.price) }}</td>
+    <td>৳ {{ '%.2f'|format(row.line_total) }}</td>
+    <td><a class="btn btn-sm btn-danger" href="{{ url_for('orders.cart_remove', food_id=row.food.id) }}">Remove</a></td>
+  </tr>
+  {% endfor %}
+</table>
+<h5>Total: ৳ {{ '%.2f'|format(total) }}</h5>
+<a class="btn btn-primary" href="{{ url_for('orders.checkout') }}">Checkout</a>
+{% endblock %}

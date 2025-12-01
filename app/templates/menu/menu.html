@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block content %}
+<h3>Menu</h3>
+<div class="row">
+  {% for it in items %}
+  <div class="col-md-4">
+    <div class="card mb-3">
+      {% if it.image_path %}<img src="/{{ it.image_path }}" class="card-img-top">{% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ it.name_en }}</h5>
+        <p class="card-text">৳ {{ '%.2f'|format(it.price) }}</p>
+        {% if current_user.is_authenticated and current_user.role == 'SUPERVISOR' %}
+          <a class="btn btn-sm btn-warning" href="{{ url_for('menu.item_toggle', item_id=it.id) }}">
+            {{ 'Disable' if it.is_available else 'Enable' }}
+          </a>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+        <form action="{{ url_for('orders.cart_add') }}" method="post" class="mt-2">
+          {{ csrf_field() }}
+          <input type="hidden" name="food_id" value="{{ it.id }}">
+          <input type="number" name="qty" min="1" value="1" class="form-control mb-2">
+          <input type="text" name="pref" placeholder="Preferences" class="form-control mb-2">
+          <button class="btn btn-primary" {% if not it.is_available %}disabled{% endif %}>Add to cart</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% if current_user.is_authenticated and current_user.role == 'SUPERVISOR' %}
+<a class="btn btn-success" href="{{ url_for('menu.item_new') }}">Add Item</a>
+{% endif %}
+{% endblock %}

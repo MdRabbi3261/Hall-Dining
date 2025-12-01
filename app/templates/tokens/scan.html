@@ -1,0 +1,381 @@
+{# templates/tokens/scan.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+  <h3 class="mb-4">Scan Token (Supervisor)</h3>
+
+  <div class="row">
+    <div class="col-md-6">
+      <!-- QR Scanner Container -->
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0">QR Scanner</h5>
+          <div id="scannerControls"></div>
+        </div>
+        <div class="card-body p-0">
+          <!-- IMPORTANT: #reader is reserved for the library (keep empty) -->
+          <div id="reader" style="width: 100%; min-height: 300px; background: #000;"></div>
+          <!-- Status/placeholder lives OUTSIDE #reader -->
+          <div id="scannerStatus" class="p-3 bg-light border-top">
+            <div class="alert alert-info mb-3">
+              <i class="bi bi-camera-video me-2"></i>
+              QR Code Scanner — click to start camera
+            </div>
+            <button class="btn btn-primary btn-lg" id="startScannerBtn">
+              <i class="bi bi-camera me-2"></i>Start Scanner
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Input Fallback -->
+      <div class="card mt-3">
+        <div class="card-body">
+          <h5 class="card-title">Manual Entry</h5>
+          <div class="input-group">
+            <input type="text" id="manualCode" class="form-control" placeholder="Enter token code or auto-use URL">
+            <button class="btn btn-primary" id="verifyManualBtn">
+              <i class="bi bi-check2-circle me-1"></i>Verify
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="col-md-6">
+      <div id="result">
+        <div class="alert alert-secondary">
+          <i class="bi bi-info-circle me-2"></i>
+          Scan a QR code or enter a code manually to see token details
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+  let html5QrcodeScanner = null;
+  let isScannerActive = false;
+  let busy = false;                    // avoid duplicate handling
+  const SHOW_ACTIVE_MS = 7000;        // show ACTIVE for 10 seconds before auto-use
+  const RESUME_AFTER_USED_MS = 3000;   // wait 3s after USED
+  const RESUME_SCAN_DELAY = 300;       // small delay otherwise
+
+  function getEl(id){ return document.getElementById(id); }
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+  // Loader: tries local (if present), then CDNs
+  async function loadQrLib() {
+    const urls = [
+      "{{ url_for('static', filename='js/html5-qrcode.min.js') }}", // optional local
+      "https://unpkg.com/html5-qrcode@2.3.10/html5-qrcode.min.js",
+      "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.10/html5-qrcode.min.js",
+      "https://unpkg.com/html5-qrcode@2.3.10"
+    ];
+    for (const url of urls) {
+      try {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = url; s.async = true;
+          s.onload = resolve; s.onerror = reject;
+          document.head.appendChild(s);
+        });
+        if (window.Html5QrcodeScanner) return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+
+  document.addEventListener('DOMContentLoaded', async function() {
+    const startBtn = getEl('startScannerBtn');
+    const verifyBtn = getEl('verifyManualBtn');
+    const manual = getEl('manualCode');
+
+    if (startBtn) startBtn.onclick = initializeScanner;
+    if (verifyBtn) verifyBtn.onclick = verifyManualCode;
+    if (manual) manual.addEventListener('keypress', e => { if (e.key === 'Enter') verifyManualCode(); });
+
+    const ok = await loadQrLib();
+    if (!ok || typeof Html5QrcodeScanner === 'undefined') {
+      showLibraryError('QR scanner library failed to load. Check internet or use manual entry.');
+      return;
+    }
+    updateScannerUI('ready');
+  });
+
+  function updateScannerUI(state, message = '') {
+    const status = getEl('scannerStatus');
+    const controls = getEl('scannerControls');
+    if (!status) return;
+
+    switch (state) {
+      case 'ready':
+        status.innerHTML = `
+          <div class="alert alert-success mb-3">
+            <i class="bi bi-check-circle me-2"></i>Scanner Ready — click to start camera
+          </div>
+          <button class="btn btn-primary btn-lg" id="startScannerBtn">
+            <i class="bi bi-camera me-2"></i>Start Camera Scanner
+          </button>`;
+        if (controls) controls.innerHTML = '';
+        const b = getEl('startScannerBtn');
+        if (b) b.onclick = initializeScanner;
+        break;
+
+      case 'loading':
+        status.innerHTML = `
+          <div class="text-center">
+            <div class="spinner-border text-primary mb-2" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mb-0">Starting camera...</p>
+          </div>`;
+        break;
+
+      case 'active':
+        if (controls) controls.innerHTML = `
+          <button class="btn btn-sm btn-outline-danger" onclick="stopScanner()">
+            <i class="bi bi-stop-circle me-1"></i>Stop
+          </button>`;
+        status.innerHTML = ''; // library UI occupies #reader
+        break;
+
+      case 'error':
+        status.innerHTML = `
+          <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            ${message}
+            <div class="mt-2">
+              <button class="btn btn-warning" onclick="initializeScanner()">
+                <i class="bi bi-arrow-repeat me-1"></i>Try Again
+              </button>
+            </div>
+          </div>`;
+        if (controls) controls.innerHTML = '';
+        break;
+
+      case 'success':
+        status.innerHTML = `
+          <div class="alert alert-success">
+            <i class="bi bi-check2-circle me-2"></i>QR Code scanned — processing token...
+          </div>`;
+        break;
+    }
+  }
+
+  function showLibraryError(message) {
+    const status = getEl('scannerStatus');
+    if (!status) return;
+    status.innerHTML = `
+      <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        ${message}<br>
+        <small>You can still use manual entry or upload a QR image via the "File" tab (if available).</small>
+      </div>
+      <button class="btn btn-secondary mt-2" onclick="location.reload()">
+        <i class="bi bi-arrow-repeat me-1"></i>Refresh Page
+      </button>`;
+  }
+
+  // Supports plain code or /tokens/auto-use/<CODE>
+  function extractCode(decodedText) {
+    const m = (decodedText || '').match(/\/tokens\/auto-use\/([A-Za-z0-9\-]+)/);
+    return m ? m[1] : (decodedText || '').trim();
+  }
+
+  function initializeScanner() {
+    if (isScannerActive) return;
+    if (typeof Html5QrcodeScanner === 'undefined') {
+      showLibraryError('QR scanner library not available.');
+      return;
+    }
+
+    updateScannerUI('loading');
+
+    try {
+      if (html5QrcodeScanner) html5QrcodeScanner.clear().catch(() => {});
+
+      const config = {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0,
+        rememberLastUsedCamera: true,
+        supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA, Html5QrcodeScanType.SCAN_TYPE_FILE]
+      };
+
+      html5QrcodeScanner = new Html5QrcodeScanner("reader", config, false);
+      html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+
+      isScannerActive = true;
+      updateScannerUI('active');
+    } catch (error) {
+      let msg = (error && error.message) ? error.message : 'Failed to access camera';
+      if (msg.includes('NotAllowedError')) msg = 'Camera access denied. Allow camera in browser site settings.';
+      else if (msg.includes('NotFoundError')) msg = 'No camera found on this device.';
+      else if (msg.includes('NotSupportedError')) msg = 'Camera not supported. Try Chrome/Edge or use File tab.';
+      updateScannerUI('error', msg);
+    }
+  }
+
+  function stopScanner() {
+    if (!html5QrcodeScanner || !isScannerActive) return;
+    html5QrcodeScanner.clear().then(() => {
+      isScannerActive = false;
+      updateScannerUI('ready');
+    }).catch(() => {
+      isScannerActive = false;
+      updateScannerUI('ready');
+    });
+  }
+
+  async function onScanSuccess(decodedText) {
+    if (busy) return;
+    busy = true;
+    updateScannerUI('success');
+
+    const code = extractCode(decodedText);
+    const finalStatus = await handleTokenFlow(code);
+
+    const delay = (finalStatus === 'USED') ? RESUME_AFTER_USED_MS : RESUME_SCAN_DELAY;
+    setTimeout(() => { busy = false; updateScannerUI('active'); }, delay);
+  }
+
+  function onScanFailure(error) {
+    if (typeof error === 'string' && (error.includes("NotFoundException") || error.includes("No barcode detected"))) return;
+    console.log("Scan error:", error);
+  }
+
+  async function handleTokenFlow(code) {
+    const resultDiv = getEl('result');
+    try {
+      resultDiv.innerHTML = `
+        <div class="alert alert-info">
+          <div class="spinner-border spinner-border-sm me-2" role="status"><span class="visually-hidden">Loading...</span></div>
+          Verifying token: <strong>${code}</strong>
+        </div>`;
+
+      // 1) Verify
+      const vres = await fetch('{{ url_for("tokens.api_verify") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+        body: JSON.stringify({ code })
+      });
+      const vdata = await vres.json();
+      if (!vdata.ok) {
+        resultDiv.innerHTML = `
+          <div class="alert alert-danger">
+            <i class="bi bi-x-circle me-2"></i>${vdata.message || 'Invalid token'}
+          </div>`;
+        return 'ERROR';
+      }
+
+      let status = vdata.status;
+      const t = vdata.token || {};
+
+      // 2) If ACTIVE: show ACTIVE for 10s, then auto-use; else render directly
+      if (status === 'ACTIVE') {
+        renderDetails(resultDiv, t, 'ACTIVE');
+        await sleep(SHOW_ACTIVE_MS);
+        try {
+          const ures = await fetch('{{ url_for("tokens.api_use") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({ code })
+          });
+          const udata = await ures.json();
+          status = (udata && udata.ok) ? 'USED' : 'ACTIVE';
+        } catch (e) {
+          status = 'ACTIVE';
+        }
+        renderDetails(resultDiv, t, status);
+      } else {
+        renderDetails(resultDiv, t, status);
+      }
+
+      return status;
+    } catch (error) {
+      resultDiv.innerHTML = `
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          Verification failed: ${error.message}
+        </div>`;
+      return 'ERROR';
+    }
+  }
+
+  // Render token details EXACTLY in requested format
+  function renderDetails(container, t, status) {
+    const s = (status || '').toUpperCase();
+    let badge = 'bg-warning';
+    if (s === 'ACTIVE') badge = 'bg-success';
+    else if (s === 'USED') badge = 'bg-secondary';
+    else if (s === 'EXPIRED') badge = 'bg-danger';
+
+    const code = t.code || '';
+    const date = t.meal_date || '';
+    const slot = t.time_slot || '';
+    const pref = t.preference || '';
+    const userName  = t.user_name  || '';
+    const userEmail = t.user_email || '';
+    const userCode  = t.user_code  || '';
+
+    const prefLine = pref ? `<div><b>Preference:</b> ${pref.charAt(0).toUpperCase()+pref.slice(1).toLowerCase()}</div>` : ``;
+
+    container.innerHTML = `
+    <div class="card" style="width: 120%; max-width: 2500px;">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Token Details</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-6"><strong>Code:</strong></div>
+                <div class="col-6">${code}</div>
+            </div>
+            <div class="row">
+                <div class="col-6"><strong>Date / Slot:</strong></div>
+                <div class="col-6">${date} / ${slot}</div>
+            </div>
+            ${prefLine ? `
+            <div class="row">
+                <div class="col-6"><strong>Preference:</strong></div>
+                <div class="col-6">${prefLine}</div>
+            </div>` : ''}
+            <div class="row">
+                <div class="col-6"><strong>Status:</strong></div>
+                <div class="col-6"><span class="badge ${badge}">${s || 'UNKNOWN'}</span></div>
+            </div>
+            <div class="row">
+                <div class="col-6"><strong>Owner:</strong></div>
+                <div class="col-6">${userName} (${userEmail}) — <span class="badge bg-secondary">${userCode}</span></div>
+            </div>
+        </div>
+    </div>`;
+  }
+
+  function verifyManualCode() {
+    const input = getEl('manualCode');
+    const code = extractCode((input && input.value || '').trim());
+    if (!code) { alert('Please enter a token code'); return; }
+    if (busy) return;
+
+    busy = true;
+    handleTokenFlow(code).then((finalStatus) => {
+      const delay = (finalStatus === 'USED') ? RESUME_AFTER_USED_MS : RESUME_SCAN_DELAY;
+      setTimeout(() => { busy = false; updateScannerUI('active'); }, delay);
+    });
+  }
+
+  window.addEventListener('beforeunload', function() {
+    if (html5QrcodeScanner && isScannerActive) {
+      html5QrcodeScanner.clear().catch(() => {});
+    }
+  });
+</script>
+
+<style>
+  #reader { min-height: 300px; background: #000; }
+  #reader video { max-width: 100%; height: auto; }
+</style>
+{% endblock %}

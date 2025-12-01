@@ -1,0 +1,115 @@
+{% extends "base.html" %}{% block content %}
+<h3>My Profile</h3>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card p-3 text-center">
+      <div class="mb-2">
+        {% if current_user.avatar_path %}
+          <img src="/{{ current_user.avatar_path }}" class="rounded-circle" style="width:140px;height:140px;object-fit:cover;">
+        {% else %}
+          <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center"
+               style="width:140px;height:140px;font-size:48px;">
+            {{ current_user.name[:1] }}
+          </div>
+        {% endif %}
+      </div>
+      <div class="text-muted mb-2">{{ current_user.email }}</div>
+      <div class="mb-2"><span class="badge bg-secondary">ID: {{ current_user.user_code }}</span></div>
+      <form method="post" action="{{ url_for('account.profile_avatar') }}" enctype="multipart/form-data">
+        {{ csrf_field() }}
+        <input type="file" name="avatar" accept="image/*" class="form-control mb-2">
+        <button class="btn btn-sm btn-primary">Upload Avatar</button>
+      </form>
+    </div>
+
+    <div class="card p-3 mt-3">
+      <div class="mb-2">Wallet Balance</div>
+      <div class="h4">৳ {{ '%.2f'|format(current_user.wallet_balance or 0) }}</div>
+      <a class="btn btn-sm btn-outline-secondary mt-2" href="{{ url_for('tokens.wallet_view') }}">View Wallet</a>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card p-3 mb-3">
+      <h5>Profile Info</h5>
+      <form method="post" action="{{ url_for('account.profile_update') }}">
+        {{ csrf_field() }}
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" name="name" value="{{ current_user.name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input class="form-control" value="{{ current_user.email }}" disabled>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input class="form-control" name="phone" value="{{ current_user.phone or '' }}" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Hall</label>
+            <input class="form-control" name="hall" value="{{ current_user.hall or '' }}" placeholder="Hall name/room">
+          </div>
+          
+        </div>
+        <button class="btn btn-success mt-3">Save Changes</button>
+      </form>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <h5>Change Password</h5>
+      <form method="post" action="{{ url_for('account.profile_password') }}">
+        {{ csrf_field() }}
+        <div class="row g-2">
+          <div class="col-md-4">
+            <input class="form-control" type="password" name="current_password" placeholder="Current password" required>
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" type="password" name="new_password" placeholder="New password" required>
+          </div>
+          <div class="col-md-4">
+            <input class="form-control" type="password" name="confirm_password" placeholder="Confirm new password" required>
+          </div>
+        </div>
+        <button class="btn btn-primary mt-3">Update Password</button>
+      </form>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card p-3 h-100">
+          <h6>Recent Wallet Activity</h6>
+          <ul class="list-unstyled mb-0">
+            {% for t in txns %}
+            <li class="small d-flex justify-content-between">
+              <span>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }} - {{ t.type }}</span>
+              <span class="{{ 'text-success' if t.amount > 0 else 'text-danger' }}">৳ {{ '%.2f'|format(t.amount) }}</span>
+            </li>
+            {% else %}
+            <li class="text-muted small">No recent transactions.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card p-3 h-100">
+          <h6>Recent Tokens</h6>
+          <ul class="list-unstyled mb-0">
+            {% for t in tokens %}
+            <li class="small d-flex justify-content-between">
+              <span>{{ t.meal_date }} {{ t.time_slot }} ({{ t.status }})</span>
+              <span>{{ t.code }}</span>
+            </li>
+            {% else %}
+            <li class="text-muted small">No recent tokens.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

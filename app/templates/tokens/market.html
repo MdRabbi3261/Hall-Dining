@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block content %}
+<h3>Marketplace</h3>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><input type="date" class="form-control" name="date" value="{{ request.args.get('date','') }}"></div>
+  <div class="col-auto">
+    <select name="slot" class="form-select">
+      <option value="">Any Slot</option>
+      <option value="LUNCH" {% if request.args.get('slot')=='LUNCH' %}selected{% endif %}>Lunch</option>
+      <option value="DINNER" {% if request.args.get('slot')=='DINNER' %}selected{% endif %}>Dinner</option>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Filter</button></div>
+</form>
+<table class="table">
+  <tr><th>Token</th><th>Date</th><th>Slot</th><th>Seller</th><th>Price</th><th></th></tr>
+  {% for l in listings %}
+  <tr>
+    <td>{{ l.token.code }}</td>
+    <td>{{ l.token.meal_date }}</td>
+    <td>{{ l.token.time_slot }}</td>
+    <td>{{ l.seller.name }} ({{ l.seller.email }})</td>
+    <td>৳ {{ '%.2f'|format(l.price) }}</td>
+    <td>
+      <form method="post" action="{{ url_for('tokens.buy', listing_id=l.id) }}">
+        {{ csrf_field() }}
+        <button class="btn btn-sm btn-success">Buy</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="text-muted">No active listings</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}{% block content %}
+<div class="auth-bg py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 col-xl-6">
+        <div class="card card-auth">
+          <div class="row g-0">
+            <!-- Brand side -->
+            <div class="col-md-5 bg-brand p-4 d-none d-md-flex flex-column justify-content-between">
+              <div>
+                <div class="brand-badge mb-3">
+                  <i class="bi bi-lock"></i>
+                  Reset Password
+                </div>
+                <h3 class="fw-semibold mb-2">Choose a new password</h3>
+                <p class="mb-4">For account: <b>{{ email }}</b></p>
+                <ul class="small opacity-75 mb-0">
+                  <li>Minimum 6 characters</li>
+                  <li>Keep it secure</li>
+                </ul>
+              </div>
+              <div class="small opacity-75">
+                Munshi Meherullah Hall
+              </div>
+            </div>
+
+            <!-- Form side -->
+            <div class="col-md-7 p-4 p-lg-5">
+              <h4 class="fw-semibold mb-3">Set new password</h4>
+              <form method="post" onsubmit="return checkMatch()" novalidate>
+                {{ csrf_field() }}
+                <div class="mb-3 position-relative input-icon">
+                  <i class="bi bi-lock"></i>
+                  <input class="form-control" type="password" name="password" id="newPw" placeholder="New password (min 6 chars)" minlength="6" required>
+                  <button type="button" class="eye-btn" onclick="togglePwd('newPw', this)"><i class="bi bi-eye"></i></button>
+                </div>
+                <div class="mb-3 position-relative input-icon">
+                  <i class="bi bi-lock-fill"></i>
+                  <input class="form-control" type="password" name="confirm" id="newPw2" placeholder="Confirm new password" minlength="6" required>
+                  <button type="button" class="eye-btn" onclick="togglePwd('newPw2', this)"><i class="bi bi-eye"></i></button>
+                </div>
+                <button class="btn btn-gradient w-100 text-white py-2">Update password</button>
+              </form>
+              <div class="text-center mt-3 auth-links">
+                <a href="{{ url_for('auth.login') }}">Back to sign in</a>
+              </div>
+            </div>
+          </div> <!-- row -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function togglePwd(id, btn){
+    const el = document.getElementById(id);
+    const ic = btn.querySelector('i');
+    if (el.type === 'password'){ el.type='text'; ic.classList.replace('bi-eye','bi-eye-slash'); }
+    else { el.type='password'; ic.classList.replace('bi-eye-slash','bi-eye'); }
+  }
+  function checkMatch(){
+    const a = document.getElementById('newPw').value;
+    const b = document.getElementById('newPw2').value;
+    if(a !== b){ alert('Passwords do not match.'); return false; }
+    return true;
+  }
+</script>
+{% endblock %}

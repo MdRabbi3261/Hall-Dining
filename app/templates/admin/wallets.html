@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% block content %}
+<h3>Wallets</h3>
+
+<form class="row g-2 align-items-center mb-3" method="get">
+  <div class="col-sm-6">
+    <input type="text"
+       class="form-control"
+       name="q"
+       value="{{ q or '' }}"
+       placeholder="Search by ID (MMH...), name, email, phone, hall"
+       autofocus>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary">Search</button>
+  </div>
+  <div class="col-auto">
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.wallets_admin') }}">Clear</a>
+  </div>
+  <div class="col-auto text-muted">
+    {% if users %}Showing {{ users|length }} user{{ '' if users|length == 1 else 's' }}{% endif %}
+  </div>
+</form>
+
+<table class="table table-sm align-middle">
+  <thead>
+    <tr>
+      <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Hall</th>
+      <th class="text-end">Balance</th><th style="width:300px;">Top-up</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+    <tr>
+      <td><span class="badge bg-secondary">{{ u.user_code }}</span></td>
+      <td>{{ u.name }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.phone or '—' }}</td>
+      <td>{{ u.hall or '—' }}</td>
+      <td class="text-end">৳ {{ '%.2f'|format(u.wallet_balance or 0) }}</td>
+      <td>
+        <form method="post" class="d-flex gap-2">
+          {{ csrf_field() }}
+          <input type="hidden" name="user_id" value="{{ u.id }}">
+          <input type="hidden" name="q" value="{{ q or '' }}">
+          <input class="form-control form-control-sm" type="number" step="0.01" name="amount" placeholder="Amount">
+          <button class="btn btn-sm btn-primary">Top-up</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-muted">No users found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

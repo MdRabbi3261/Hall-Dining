@@ -1,0 +1,37 @@
+{% macro money(v) -%}৳ {{ '%.2f'|format(v or 0) }}{%- endmacro %}
+
+{% macro token_badge(status) -%}
+  {% set s = (status or '')|upper %}
+  {% if s == 'ACTIVE' %}<span class="badge-soft badge-soft-green">Active</span>
+  {% elif s == 'USED' %}<span class="badge-soft badge-soft-blue">Used</span>
+  {% elif s == 'LISTED' %}<span class="badge-soft badge-soft-yellow">Listed</span>
+  {% elif s == 'EXPIRED' %}<span class="badge-soft badge-soft-red">Expired</span>
+  {% else %}<span class="badge bg-secondary">{{ s }}</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro pay_badge(status) -%}
+  {% set s = (status or '')|upper %}
+  {% if s in ['SUCCEEDED','PAID'] %}<span class="badge-soft badge-soft-green">Paid</span>
+  {% elif s in ['PENDING','REQUIRES_ACTION'] %}<span class="badge-soft badge-soft-yellow">Pending</span>
+  {% elif s in ['FAILED','CANCELLED'] %}<span class="badge-soft badge-soft-red">Failed</span>
+  {% else %}<span class="badge bg-secondary">{{ s }}</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro order_badge(status) -%}
+  {% set s = (status or '')|upper %}
+  {% if s in ['PREPARING','READY'] %}<span class="badge-soft badge-soft-blue">{{ s|title }}</span>
+  {% elif s in ['COMPLETED','PAID'] %}<span class="badge-soft badge-soft-green">{{ s|title }}</span>
+  {% elif s == 'CANCELLED' %}<span class="badge-soft badge-soft-red">Cancelled</span>
+  {% else %}<span class="badge bg-secondary">{{ s }}</span>
+  {% endif %}
+{%- endmacro %}
+
+{% macro role_badge(role) -%}
+  {% set r = (role or '')|upper %}
+  {% if r == 'SUPERVISOR' %}<span class="badge bg-danger">Admin</span>
+  {% elif r == 'TEACHER' %}<span class="badge bg-info text-dark">Teacher</span>
+  {% else %}<span class="badge bg-primary">Student</span>
+  {% endif %}
+{%- endmacro %}
